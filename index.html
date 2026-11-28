@@ -21,9 +21,10 @@
 "members":{"price":20,"off":10,"freeTravel":true,"perks":["$10 off every cut","No travel fee on house calls","First pick of Saturday times","A free line-up between cuts each month"]},
 "teams":{"per":20,"min":8,"mins":15},
 "hiring":{"pct":""},
+"booking":"square","square":{"book":"https://squareup.com/appointments/book/L690P8QZ40DAW","join":""},
 "show":{"menu":true,"members":true,"teams":true,"work":true,"tiktok":true,"about":true,"hiring":true,"visit":true},
 "looks":[{"id":"a0","art":0,"n":"Low taper","s":"Neckline and temples only","on":false},{"id":"a1","art":1,"n":"Mid skin fade","s":"Down to the skin at the ear","on":false},{"id":"a2","art":2,"n":"High fade","s":"Crisp, bold, high contrast","on":false},{"id":"a3","art":3,"n":"Burst fade","s":"Curves around the ear","on":false}],
-"info":{"addr1":"Point Loma","addr2":"San Diego, CA 92106","phone":"(555) 014-2290","email":"hello@lpfades.com","park":"","ig":"","tt":"road.2.urus","yt":"","gkey":""}}
+"info":{"addr1":"Point Loma","addr2":"San Diego, CA 92106","phone":"(555) 014-2290","email":"lproadtourus@gmail.com","park":"","ig":"","tt":"road.2.urus","yt":"","gkey":""}}
 </script>
 <style>
 /* VOICE  occasion, hushed luxury: few hues, fine gold detail, lots of air
@@ -153,6 +154,9 @@ p{margin:0}
 .offer small{display:block;color:var(--cmut);font-size:13px;margin-top:2px}
 .nudge{margin:0 auto 18px;max-width:360px;padding:16px;border-radius:14px;background:#2a2017;border:1px solid #8a6a33;text-align:left}
 .nudge p{color:var(--cmut);font-size:14px;margin-bottom:12px}.nudge b{color:var(--cink);font-weight:500}
+.wide{width:100%}
+.note2{color:var(--cmut);font-size:13px;margin:10px 0 18px}
+.sqgo .offer{cursor:default;margin-bottom:10px}
 /* sections */
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px;margin-bottom:clamp(28px,4vw,48px)}
 .head p{color:var(--mut);max-width:44ch}
@@ -524,7 +528,7 @@ const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},s
 const clone=o=>JSON.parse(JSON.stringify(o));
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function merge(S){const o=clone(DEF);if(!isObj(S))return o;for(const k in S){if(k==='hours'||!isObj(o[k]))o[k]=S[k];else o[k]=Object.assign(o[k],S[k])}return o}
-const KEY='lpf-config-v4';
+const KEY='lpf-config-v5';
 let C=merge(store.get(KEY));
 let B=store.get('lpf-bookings')||[],M=store.get('lpf-members')||[],T=store.get('lpf-teams')||[];
 const saveLists=()=>{store.set('lpf-bookings',B);store.set('lpf-members',M);store.set('lpf-teams',T)};
@@ -558,6 +562,9 @@ const memOn=()=>!!C.show.members;
 const regTotal=s=>+s.p+fee();
 const memTotal=s=>Math.max(0,+s.p-(+C.members.off||0))+(C.members.freeTravel?0:fee());
 const offerHtml=s=>{const save=regTotal(s)-memTotal(s);return `<label class="offer"><input type="checkbox" id="f-join" ${st.join?'checked':''}><span><b>Join LP Members and pay ${usd(memTotal(s))} today</b><small>${save>0?`Save ${usd(save)} on this cut, then `:''}${usd(C.members.price)} a month for member pricing on every cut. No card needed now.</small></span></label><span class="err" id="e-join"></span>`};
+const sq=()=>C.booking==='square'&&!!C.square.book;
+const mailto=(sub,body)=>'mailto:'+C.info.email+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+const joinHref=(n,o)=>C.square.join||mailto('LP Members sign-up',`Hi Landon, I'd like to join LP Members (${usd(C.members.price)} a month).\n\nName: ${o?.name||''}\nPhone: ${o?.phone||''}\nEmail: ${o?.email||''}\nUsual cut: ${n||''}`);
 const PL={lat:32.7353,lng:-117.2355};
 const gmLink=a=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a||'Point Loma, San Diego, CA');
 const dirLink=b=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.lat!=null?b.lat+','+b.lng:b.where);
@@ -569,6 +576,7 @@ function readForm(){if(!$('f-name'))return;st.name=$('f-name').value.trim();st.p
 function render(){
   readForm();
   if(st.done)return renderDone();
+  if(sq())return renderSq();
   if(st.svc&&!svc()){st.svc=null;st.time=null;st.step=0}
   if(st.day!=null&&!DAYS[st.day]){st.day=null;st.time=null;if(st.step>1)st.step=1}
   $('foot').hidden=false;
@@ -593,13 +601,27 @@ function render(){
     </form>`}
   paintMeta()}
 function paintMeta(){
-  const s=svc();
-  $('steps').innerHTML=STEPS.map((n,i)=>{const reach=i<=st.step||STEPS.slice(0,i).every((_,j)=>ok(j));return `<li><button type="button" data-step="${i}" class="${i===st.step?'on':i<st.step?'done':''}" ${reach?'':'disabled'} ${i===st.step?'aria-current="step"':''}>${i+1}. ${n}</button></li>`}).join('');
+  const s=svc(),SL=sq()?['Cut','Book']:STEPS;
+  $('steps').innerHTML=SL.map((n,i)=>{const reach=i<=st.step||SL.slice(0,i).every((_,j)=>ok(j));return `<li><button type="button" data-step="${i}" class="${i===st.step?'on':i<st.step?'done':''}" ${reach?'':'disabled'} ${i===st.step?'aria-current="step"':''}>${i+1}. ${n}</button></li>`}).join('');
   const when=(st.day!=null?dayLabel(DAYS[st.day]):'Choose a date')+(st.time!=null?' at '+fmt(st.time):'');
   $('sum').innerHTML=!s?`<b>Choose a cut</b>Then a date and time`:st.join&&memOn()?`<b>${esc(s.n)} · ${usd(memTotal(s))} member price</b><s>${usd(regTotal(s))}</s> · ${when}`:`<b>${esc(s.n)} · ${usd(regTotal(s))}</b>${fee()?usd(s.p)+' + '+usd(fee())+' travel · ':''}${when}`;
   $('back').hidden=st.step===0;
   $('next').textContent=st.step===3?(st.join&&memOn()?'Confirm and join':'Confirm booking'):'Continue';
-  $('next').disabled=!ok(st.step)}
+  $('next').disabled=!ok(st.step);
+  $('next').hidden=sq()&&st.step===1}
+function renderSq(){
+  $('foot').hidden=false;const p=$('panel');
+  if(st.svc&&!svc())st.svc=null;
+  if(st.step>1)st.step=1;if(st.step===1&&!svc())st.step=0;
+  const s=svc();
+  p.classList.toggle('anim',st.step!==lastStep);lastStep=st.step;
+  if(st.step===0)p.innerHTML=C.services.length?`<div class="svcs">${C.services.map(x=>`<button type="button" class="svc ${st.svc===x.id?'sel':''}" data-svc="${esc(x.id)}" aria-pressed="${st.svc===x.id}"><b>${esc(x.n)}</b><em>${usd(x.p)}</em><small>${+x.d} min${memOn()?` · Members ${usd(Math.max(0,x.p-(+C.members.off||0)))}`:''}</small></button>`).join('')}</div>`:`<p class="empty">Text ${esc(C.info.phone)} to book.</p>`;
+  else{const save=regTotal(s)-memTotal(s);
+    p.innerHTML=`<div class="sqgo"><p class="lbl"><span>${esc(s.n)} · ${+s.d} min</span><span>${usd(regTotal(s))}</span></p>
+    <a class="btn gold wide" id="sqBook" href="${esc(C.square.book)}" target="_blank" rel="noopener">Choose a time on Square</a>
+    <p class="note2">Landon's Square booking page opens in a new tab. Pick ${esc(s.n)} there, then your time, and Square sends your confirmation.</p>
+    ${memOn()?`<div class="offer"><span><b>Members pay ${usd(memTotal(s))} for this cut</b><small>${save>0?`Save ${usd(save)} every visit for `:''}${usd(C.members.price)} a month.</small></span></div><a class="btn line wide" href="${esc(joinHref(s.n))}" target="_blank" rel="noopener">Join LP Members</a>`:''}</div>`}
+  paintMeta()}
 function pick(t){$('panel').querySelectorAll('.sel').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false')});t.classList.add('sel');t.setAttribute('aria-pressed','true');paintMeta()}
 function renderDone(){
   const b=st.done;$('foot').hidden=true;$('steps').innerHTML='';$('panel').classList.add('anim');lastStep=-1;
@@ -649,7 +671,7 @@ $('book').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||t.disabled)return;
   if(t.dataset.step!=null){clearTimeout(advT);st.step=+t.dataset.step;render()}
   else if(t.dataset.mode){st.mode=t.dataset.mode;st.time=null;render()}
-  else if(t.dataset.svc){if(st.svc!==t.dataset.svc){st.svc=t.dataset.svc;st.time=null;if(st.day!=null&&!slots(DAYS[st.day],busy(svc())).some(x=>!x.off))st.day=null}pick(t);advance(st.day!=null?2:1)}
+  else if(t.dataset.svc){if(st.svc!==t.dataset.svc){st.svc=t.dataset.svc;st.time=null;if(st.day!=null&&!slots(DAYS[st.day],busy(svc())).some(x=>!x.off))st.day=null}pick(t);advance(sq()?1:(st.day!=null?2:1))}
   else if(t.dataset.day!=null){st.day=+t.dataset.day;st.time=null;pick(t);advance(2)}
   else if(t.dataset.time!=null){st.time=+t.dataset.time;pick(t);advance(3)}
   else if(t.id==='back'){clearTimeout(advT);st.step--;render()}
@@ -667,22 +689,23 @@ const inp=(id,lbl,attrs='',val='')=>`<div class="af"><label for="${id}">${lbl}</
 const sel=(id,lbl,opts,val)=>`<div class="af"><label for="${id}">${lbl}</label><select id="${id}">${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
 const val=id=>($(id)?.value||'').trim();
 function check(rules){let first=null;for(const [id,bad,msg] of rules){$(id+'-e').textContent=bad?msg:'';if(bad&&!first)first=$(id)}first&&first.focus();return !first}
-function paintMForm(done){
-  $('mForm').innerHTML=done?`<div class="done"><span class="lp" style="font-size:56px">LP</span><h3>Welcome in, ${esc(done)}</h3><p>Landon will text you to set up billing and your first member cut.</p><p style="margin-top:20px"><button class="btn line" type="button" id="m-again">Sign up someone else</button></p></div>`:
+function paintMForm(done,href){
+  $('mForm').innerHTML=done?`<div class="done"><span class="lp" style="font-size:56px">LP</span><h3>Almost in, ${esc(done)}</h3><p>${C.square.join?'Last step: set up your monthly payment on Square.':'Last step: send your sign-up to Landon. He’ll text you to set up billing and your first member cut.'}</p><p style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn gold" href="${esc(href)}" target="_blank" rel="noopener">${C.square.join?'Finish on Square':'Send my sign-up'}</a><button class="btn line" type="button" id="m-again">Sign up someone else</button></p>${C.square.join?'':`<p class="note">If your email app doesn’t open, email ${esc(C.info.email)}.</p>`}</div>`:
   `<div class="grid2">${inp('m-name','Full name','autocomplete="name"',saved.name)}${inp('m-phone','Mobile','type="tel" autocomplete="tel" inputmode="tel"',saved.phone)}</div>
    <div class="grid2">${inp('m-email','Email','type="email" autocomplete="email"',saved.email)}${sel('m-svc','Your usual cut',C.services.map(s=>s.n),C.services[0]?.n)}</div>
    ${sel('m-where','Where you usually get cut',C.mobile.studio?['House call','Studio']:['House call'],'House call')}
    <button class="btn gold" type="submit" style="width:100%">Join for <span class="mprice">${usd(C.members.price)}</span> a month</button>
-   <p class="note">Nothing is charged today. Prototype: sign-ups are saved in this browser only.</p>`}
+   <p class="note">Nothing is charged today.</p>`}
 $('mForm').addEventListener('submit',e=>{e.preventDefault();
   if(!check([['m-name',val('m-name').length<2,'Add your name.'],['m-phone',val('m-phone').replace(/\D/g,'').length<10,'Enter a 10-digit mobile number.'],['m-email',!/^\S+@\S+\.\S+$/.test(val('m-email')),'Add an email for billing receipts.']]))return;
   addMember({name:val('m-name'),phone:val('m-phone'),email:val('m-email'),svc:val('m-svc'),where:val('m-where'),src:'membership page'});
-  paintMForm(val('m-name').split(' ')[0]||'member')});
+  const o={name:val('m-name'),phone:val('m-phone'),email:val('m-email')};
+  paintMForm(o.name.split(' ')[0]||'member',joinHref(val('m-svc'),o))});
 $('mForm').addEventListener('click',e=>{if(e.target.id==='m-again')paintMForm()});
 const LEVELS=['High school varsity','High school JV','College','Club / travel','Youth'];
 const SPORTS=['Baseball','Softball','Football','Basketball','Soccer','Wrestling','Track','Other'];
-function paintTForm(done){
-  $('tForm').innerHTML=done?`<div class="done"><h3>Request sent</h3><p>Landon will text ${esc(done)} to lock in a date for the team.</p><p style="margin-top:20px"><button class="btn line" type="button" id="t-again">Send another request</button></p></div>`:
+function paintTForm(done,href){
+  $('tForm').innerHTML=done?`<div class="done"><h3>One more tap</h3><p>Send the request to Landon and he’ll text ${esc(done)} to lock in a date for the team.</p><p style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn gold" href="${esc(href)}" target="_blank" rel="noopener">Send request</a><button class="btn line" type="button" id="t-again">Start another</button></p><p class="note">If your email app doesn’t open, email ${esc(C.info.email)}.</p></div>`:
   `<div class="grid2">${inp('t-team','Team or school','autocomplete="organization"')}${sel('t-level','Level',LEVELS,'High school varsity')}</div>
    <div class="grid2">${sel('t-sport','Sport',SPORTS,'Baseball')}${inp('t-players','Players','type="number" min="1" max="200" inputmode="numeric"',$('est-r').value)}</div>
    <div class="grid2">${inp('t-contact','Your name','autocomplete="name"')}${sel('t-role','You are the',['Coach','Team manager','Parent','Player','Athletic director'],'Coach')}</div>
@@ -697,7 +720,8 @@ $('tForm').addEventListener('submit',e=>{e.preventDefault();
   if(!check([['t-team',val('t-team').length<2,'Add the team or school name.'],['t-players',!(n>=1),'How many players?'],['t-contact',val('t-contact').length<2,'Add your name.'],['t-phone',val('t-phone').replace(/\D/g,'').length<10,'Enter a 10-digit mobile number.'],['t-email',val('t-email')&&!/^\S+@\S+\.\S+$/.test(val('t-email')),'That email looks incomplete.'],['t-date',!val('t-date'),'Pick a date. Landon will confirm or suggest another.'],['t-loc',val('t-loc').length<3,'Where should Landon set up?']]))return;
   const est=teamCost(n);
   T.push({id:'T'+Date.now().toString(36),team:val('t-team'),level:val('t-level'),sport:val('t-sport'),players:n,contact:val('t-contact'),role:val('t-role'),phone:val('t-phone'),email:val('t-email'),date:val('t-date'),loc:val('t-loc'),note:val('t-note'),est,at:Date.now()});saveLists();
-  paintTForm(val('t-contact')||'you')});
+  const body=`Team: ${val('t-team')}\nLevel: ${val('t-level')}\nSport: ${val('t-sport')}\nPlayers: ${n}\nPreferred date: ${val('t-date')}\nWhere: ${val('t-loc')}\nContact: ${val('t-contact')} (${val('t-role')})\nPhone: ${val('t-phone')}\nEmail: ${val('t-email')}\nEstimate: ${usd(est)}\n\n${val('t-note')}`;
+  paintTForm(val('t-contact')||'you',mailto('Team cuts request: '+val('t-team'),body))});
 $('tForm').addEventListener('click',e=>{if(e.target.id==='t-again')paintTForm()});
 $('tForm').addEventListener('input',e=>{if(e.target.id==='t-players'&&+e.target.value>0){$('est-r').value=Math.min(60,+e.target.value);estimate(+e.target.value)}});
 $('est-r').addEventListener('input',()=>{if($('t-players'))$('t-players').value=$('est-r').value;estimate()});
@@ -709,7 +733,7 @@ function estimate(n){n=n||+$('est-r').value;const mins=n*+C.teams.mins,h=Math.ro
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$(g.dataset.go).scrollIntoView({behavior:reduced?'auto':'smooth'});const f=$(g.dataset.go).querySelector('input');f&&setTimeout(()=>f.focus({preventScroll:true}),reduced?0:500)}});
 
 /* ---------- site sections ---------- */
-$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;st.done=null;st.svc=b.dataset.book;st.time=null;st.step=st.day!=null?2:1;render();$('book').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;st.done=null;st.svc=b.dataset.book;st.time=null;st.step=sq()?1:(st.day!=null?2:1);render();$('book').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})});
 const HEAD='M72 240V196C52 186 40 160 41 128C42 76 76 38 116 37C152 36 172 62 172 96L181 124C182 128 178 130 173 131C175 146 171 160 162 166C152 172 142 173 138 186V240Z';
 const ZONE='M0 0H200V66L160 70L148 84L142 120L132 146L120 240H0Z';
 function artSvg(i,uid,label){const f=ART[i]||ART[0],g='g'+uid;
@@ -773,7 +797,7 @@ function route(quiet){
 addEventListener('hashchange',()=>route());
 
 /* ---------- admin ---------- */
-const TABS=[['services','Services'],['mobile','House calls'],['hours','Hours'],['schedule','Schedule'],['bookings','Bookings'],['signups','Sign-ups'],['clients','Clients'],['plans','Membership & teams'],['photos','Photos'],['sections','Sections'],['info','Business info'],['publish','Publish']];
+const TABS=[['services','Services'],['mobile','Booking & house calls'],['hours','Hours'],['schedule','Schedule'],['bookings','Bookings'],['signups','Sign-ups'],['clients','Clients'],['plans','Membership & teams'],['photos','Photos'],['sections','Sections'],['info','Business info'],['publish','Publish']];
 let tab='services',aDate=iso(today()),toastT;
 const isAdmin=()=>sess.get('lpf-admin')===HASH;
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -819,7 +843,10 @@ function paintAdmin(){
     P.innerHTML=`<h3>House calls</h3><p class="hint">House call is the default way to book. The travel buffer keeps time free after each house call for driving to the next one.</p><div class="grid2">
     ${field('Travel fee ($)','mb-fee',X.fee,'data-mob="fee" type="number" min="0" step="1" inputmode="numeric"')}${field('Travel buffer after each house call (minutes)','mb-buf',X.buffer,'data-mob="buffer" type="number" min="0" step="15" inputmode="numeric"')}</div>
     <div style="margin-top:12px">${field('Service area, as shown on the site','mb-area',X.area,'data-mob="area"')}</div>
-    <div class="togs" style="margin-top:22px"><label class="chk"><span>Also offer studio appointments<br><small>Clients can switch from house call to the studio address under Business info.</small></span><input type="checkbox" id="mb-studio" ${X.studio?'checked':''}></label></div>`}
+    <div class="togs" style="margin-top:22px"><label class="chk"><span>Also offer studio appointments<br><small>Clients can switch from house call to the studio address under Business info.</small></span><input type="checkbox" id="mb-studio" ${X.studio?'checked':''}></label></div>
+    <h4>Booking</h4><div class="togs"><label class="chk"><span>Send clients to Square to book<br><small>Off uses the built-in booking card, which only saves bookings in this browser.</small></span><input type="checkbox" id="bk-sq" ${C.booking==='square'?'checked':''}></label></div>
+    <div class="grid2" style="margin-top:12px">${field('Square booking link','sq-book',C.square.book,'data-sq="book" type="url"')}${field('Square membership sign-up link (optional)','sq-join',C.square.join,'data-sq="join" type="url"')}</div><p class="err" id="sq-err" style="color:var(--red);min-height:22px"></p>
+    <p class="hint">With no membership link, Join opens an email to ${esc(C.info.email)} with the client’s details.</p>`}
   if(tab==='hours'){
     P.innerHTML=`<h3>Weekly hours</h3><p class="hint">Set the days and hours clients can book. For a one-off day off or blocked times, use Schedule.</p>`+
     [1,2,3,4,5,6,0].map(d=>{const h=C.hours[d];return `<div class="hrow"><b class="dn">${DN[d]}</b><label class="chk"><input type="checkbox" data-open="${d}" ${h?'checked':''}> Open</label>
@@ -885,7 +912,9 @@ function paintAdmin(){
     <textarea id="a-json" readonly rows="7" aria-label="Current config">${esc(json)}</textarea>
     <h4>Load a config</h4><p class="hint">Paste a config copied from another browser to keep editing it here.</p>
     <textarea id="a-imp" rows="4" aria-label="Config to load"></textarea><p class="err" id="a-ierr" style="color:var(--red);min-height:22px"></p>
-    <div class="dnav"><button class="btn line" type="button" id="a-load">Load config</button><button class="ib del" type="button" id="a-reset">Reset to the published version</button></div>`}}
+    <div class="dnav"><button class="btn line" type="button" id="a-load">Load config</button><button class="ib del" type="button" id="a-reset">Reset to the published version</button></div>`}
+  sqNote()}
+function sqNote(){if(sq()&&['hours','schedule','bookings'].includes(tab))$('apane').insertAdjacentHTML('afterbegin','<p class="hint" style="border:1px solid var(--gold);border-radius:12px;padding:12px 16px">Clients book through Square right now, so Square’s calendar is what counts. These settings only apply to the built-in booking card.</p>')}
 $('atabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;paintAdmin();$('admin').scrollTop=0}});
 const A=$('apane');
 const num=(t,lo)=>{const v=Math.max(lo,Math.round(+t.value||0));t.value=v;return v};
@@ -897,11 +926,13 @@ A.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.k==='n'||t.dataset.k==='t'){C.services[+t.closest('[data-i]').dataset.i][t.dataset.k]=t.value;saveC()}
   if(t.dataset.lk){C.looks[+t.closest('[data-l]').dataset.l][t.dataset.lk]=t.value;saveC()}
   if(t.dataset.mob==='area'){C.mobile.area=t.value;saveC()}
+  if(t.dataset.sq){const v=t.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){$('sq-err').textContent='Paste the full link, starting with https://';return}$('sq-err').textContent='';C.square[t.dataset.sq]=v;saveC()}
   if(t.id==='pl-perks'){C.members.perks=t.value.split('\n').map(x=>x.trim()).filter(Boolean);saveC()}
   if(t.dataset.info){const k=t.dataset.info;C.info[k]=/^(ig|tt|yt)$/.test(k)?t.value.trim().replace(/^@/,''):k==='gkey'?t.value.trim():t.value;if(k==='gkey')gP=null;saveC()}});
 A.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.k==='p'||t.dataset.k==='d'){C.services[+t.closest('[data-i]').dataset.i][t.dataset.k]=num(t,t.dataset.k==='d'?15:0);saveC()}
   if(t.dataset.mob==='fee'||t.dataset.mob==='buffer'){C.mobile[t.dataset.mob]=num(t,0);saveC()}
+  if(t.id==='bk-sq'){C.booking=t.checked?'square':'native';st.step=0;lastStep=-1;saveC()}
   if(t.id==='pl-ft'){C.members.freeTravel=t.checked;saveC()}
   if(t.dataset.pct!=null){C.hiring.pct=t.value===''?'':Math.min(100,num(t,0));t.value=C.hiring.pct;saveC()}
   if(t.id==='mb-studio'){C.mobile.studio=t.checked;if(!t.checked)st.mode='house';saveC()}
