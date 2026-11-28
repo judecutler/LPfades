@@ -30,12 +30,16 @@ To turn on the "Choose on map" pin picker, create a Google Maps API key with the
 
 ## Booking
 
-Clients pick a cut on the site, then book their time on Landon's Square booking page. To change the link, go to **Admin → Booking & house calls**.
+Clients tap a cut on the site, and Landon's Square booking page opens inside an LP-styled panel on the same page. Each cut can have its own Square link (under **Admin → Services**), so clients land straight on that cut's times. If a cut has no link of its own, the panel opens his main Square booking page. To change the links or the booking mode, go to **Admin → Booking & house calls**.
 
 The "Join LP Members" buttons open a pre-filled email to the business address until a Square subscription link is added in the same admin tab. Team-day requests also go out as a pre-filled email.
 
-The built-in four-step booking card is still in the code, kept for a future Square integration. Turn off **Send clients to Square to book** in admin to try it. In that mode, bookings are saved only in the browser that made them.
+The built-in four-step booking card and the open-in-a-new-tab mode are still in the code, kept for a future Square integration. Turn off **Send clients to Square to book** in admin to try it. In that mode, bookings are saved only in the browser that made them.
 
 ## Secrets
 
 This is a public static site, so every visitor can read everything in it. Never put API keys or access tokens in `index.html`. A live Square integration would need a small server, such as a Cloudflare Worker, to hold the token.
+
+## Archive
+
+Pieces that were cut or switched off, plus older full snapshots of the site, are in [`archive/`](archive/README.md).

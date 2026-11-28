@@ -12,16 +12,16 @@
 <!-- Site content. Admin mode edits a copy of this in the browser; paste an exported config here and commit to publish it. -->
 <script type="application/json" id="lp-config">
 {"services":[
- {"id":"tap","n":"Taper & line-up","d":30,"p":35,"t":"Clean taper at the temples and neckline with a sharp line-up. The quick refresh between full cuts."},
- {"id":"sig","n":"Fade","d":45,"p":45,"t":"Skin, low, mid or high, blended to your head shape and finished with a razor line-up."},
- {"id":"skb","n":"Skin fade + beard","d":60,"p":60,"t":"A skin fade plus a sculpted beard with a hot towel and straight-razor edges."}],
+ {"id":"tap","n":"Taper & line-up","d":30,"p":35,"t":"Clean taper at the temples and neckline with a sharp line-up. The quick refresh between full cuts.","sq":""},
+ {"id":"sig","n":"Fade","d":45,"p":45,"t":"Skin, low, mid or high, blended to your head shape and finished with a razor line-up.","sq":""},
+ {"id":"skb","n":"Skin fade + beard","d":60,"p":60,"t":"A skin fade plus a sculpted beard with a hot towel and straight-razor edges.","sq":""}],
 "hours":{"0":[720,960],"1":[960,1200],"2":[960,1200],"3":[960,1200],"4":[960,1200],"5":[960,1200],"6":[540,1020]},
 "step":30,"window":14,"closed":[],"blocked":{},
 "mobile":{"fee":10,"buffer":30,"area":"Based in Point Loma, serving San Diego","studio":false},
 "members":{"price":20,"off":10,"freeTravel":true,"perks":["$10 off every cut","No travel fee on house calls","First pick of Saturday times","A free line-up between cuts each month"]},
 "teams":{"per":20,"min":8,"mins":15},
 "hiring":{"pct":""},
-"booking":"square","square":{"book":"https://squareup.com/appointments/book/L690P8QZ40DAW","join":""},
+"booking":"widget","square":{"book":"https://squareup.com/appointments/book/L690P8QZ40DAW","join":""},
 "show":{"menu":true,"members":true,"teams":true,"work":true,"tiktok":true,"about":true,"hiring":true,"visit":true},
 "looks":[{"id":"a0","art":0,"n":"Low taper","s":"Neckline and temples only","on":false},{"id":"a1","art":1,"n":"Mid skin fade","s":"Down to the skin at the ear","on":false},{"id":"a2","art":2,"n":"High fade","s":"Crisp, bold, high contrast","on":false},{"id":"a3","art":3,"n":"Burst fade","s":"Curves around the ear","on":false}],
 "info":{"addr1":"Point Loma","addr2":"San Diego, CA 92106","phone":"(555) 014-2290","email":"lproadtourus@gmail.com","park":"","ig":"","tt":"road.2.urus","yt":"","gkey":""}}
@@ -89,7 +89,7 @@ p{margin:0}
 .open.closed i{background:#a24a3a}
 /* booking card */
 .card{background:var(--esp);color:var(--cink);border-radius:22px;padding:clamp(20px,3vw,32px);position:relative;box-shadow:0 30px 60px -30px rgba(30,20,10,.55)}
-.card::before,.mcard::before{content:"";position:absolute;inset:7px;border:1px solid transparent;border-radius:16px;background:var(--foil) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.75}
+.card::before,.mcard::before,.sheet .box::before{content:"";position:absolute;inset:7px;border:1px solid transparent;border-radius:16px;background:var(--foil) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.75}
 .card h2{font-size:30px;color:var(--cink)}
 .card .sub{color:var(--cmut);font-size:14px;margin-top:4px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:20px 0 18px;padding:0;list-style:none}
@@ -157,6 +157,24 @@ p{margin:0}
 .wide{width:100%}
 .note2{color:var(--cmut);font-size:13px;margin:10px 0 18px}
 .sqgo .offer{cursor:default;margin-bottom:10px}
+.sheet{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(14,10,6,.72);backdrop-filter:blur(6px);padding:clamp(0px,3vw,32px)}
+.sheet .box{width:min(760px,100%);height:min(900px,100%);background:var(--esp);color:var(--cink);border-radius:22px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;position:relative;box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+.shd{display:flex;align-items:center;gap:12px;padding:16px 18px 12px 20px;flex-wrap:wrap}
+.shd .lp{font-size:40px;margin:-.15em -.1em -.2em -.3em}
+.shd .t{flex:1 1 140px}
+.shd b{display:block;font:600 24px/1.1 "Cormorant Garamond",serif}
+.shd small{color:var(--cmut);font-size:13px}
+.xb{width:44px;height:44px;border-radius:50%;border:1px solid var(--cline);background:none;color:var(--cink);font:300 24px/1 Jost,sans-serif;cursor:pointer;flex:none}
+.xb:hover{border-color:var(--cgold)}
+.sbody{margin:0 10px;border-radius:14px;overflow:hidden;background:#fff;position:relative}
+.sbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.sload{position:absolute;inset:0;z-index:1;display:grid;place-items:center;align-content:center;gap:14px;background:#fbf8f2;color:#68584a;font-size:15px;text-align:center;padding:20px}
+.sload i{width:34px;height:34px;border-radius:50%;border:3px solid #e6dccb;border-top-color:#a5803f;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sft{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:12px 20px 16px;font-size:13px;color:var(--cmut)}
+.sft a{color:var(--cgold)}
+@media(max-width:600px){.sheet{padding:0}.sheet .box{height:100%;border-radius:0}.sheet .box::before{display:none}.sbody{margin:0;border-radius:0}}
+@media(prefers-reduced-motion:reduce){.sload i{animation:none}}
 /* sections */
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px;margin-bottom:clamp(28px,4vw,48px)}
 .head p{color:var(--mut);max-width:44ch}
@@ -502,6 +520,13 @@ dialog h3{font-size:30px;margin-bottom:16px}
   <div class="apane" id="apane"></div>
 </div>
 <button class="btn gold fab" id="editBtn" type="button" hidden>Edit site</button>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="box">
+    <div class="shd"><span class="lp" aria-hidden="true">LP</span><div class="t"><b id="shTitle">Book a cut</b><small id="shSub"></small></div><a class="chip" id="shJoin" target="_blank" rel="noopener" hidden></a><button class="xb" type="button" id="shClose" aria-label="Close booking">×</button></div>
+    <div class="sbody" id="shBody"><div class="sload" id="shLoad"></div></div>
+    <div class="sft"><span>Secure booking by Square. Your confirmation comes from Square.</span><a id="shOpen" target="_blank" rel="noopener">Open in a new tab</a></div>
+  </div>
+</div>
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
 
 <script>
@@ -528,7 +553,7 @@ const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},s
 const clone=o=>JSON.parse(JSON.stringify(o));
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function merge(S){const o=clone(DEF);if(!isObj(S))return o;for(const k in S){if(k==='hours'||!isObj(o[k]))o[k]=S[k];else o[k]=Object.assign(o[k],S[k])}return o}
-const KEY='lpf-config-v5';
+const KEY='lpf-config-v6';
 let C=merge(store.get(KEY));
 let B=store.get('lpf-bookings')||[],M=store.get('lpf-members')||[],T=store.get('lpf-teams')||[];
 const saveLists=()=>{store.set('lpf-bookings',B);store.set('lpf-members',M);store.set('lpf-teams',T)};
@@ -563,6 +588,9 @@ const regTotal=s=>+s.p+fee();
 const memTotal=s=>Math.max(0,+s.p-(+C.members.off||0))+(C.members.freeTravel?0:fee());
 const offerHtml=s=>{const save=regTotal(s)-memTotal(s);return `<label class="offer"><input type="checkbox" id="f-join" ${st.join?'checked':''}><span><b>Join LP Members and pay ${usd(memTotal(s))} today</b><small>${save>0?`Save ${usd(save)} on this cut, then `:''}${usd(C.members.price)} a month for member pricing on every cut. No card needed now.</small></span></label><span class="err" id="e-join"></span>`};
 const sq=()=>C.booking==='square'&&!!C.square.book;
+const wd=()=>C.booking==='widget'&&!!C.square.book;
+const urlFrom=v=>{const u=(String(v||'').match(/https:\/\/[^\s"'<>]+/g)||[]).map(x=>x.replace(/&amp;/g,'&')).find(x=>!/\.js(\?|#|$)/i.test(x));return u||''};
+const svcList=()=>C.services.length?`<div class="svcs">${C.services.map(x=>`<button type="button" class="svc ${st.svc===x.id?'sel':''}" data-svc="${esc(x.id)}" aria-pressed="${st.svc===x.id}"><b>${esc(x.n)}</b><em>${usd(+x.p+fee())}</em><small>${+x.d} min${memOn()?` · Members ${usd(memTotal(x))}`:''}</small></button>`).join('')}</div>`:`<p class="empty">Text ${esc(C.info.phone)} to book.</p>`;
 const mailto=(sub,body)=>'mailto:'+C.info.email+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
 const joinHref=(n,o)=>C.square.join||mailto('LP Members sign-up',`Hi Landon, I'd like to join LP Members (${usd(C.members.price)} a month).\n\nName: ${o?.name||''}\nPhone: ${o?.phone||''}\nEmail: ${o?.email||''}\nUsual cut: ${n||''}`);
 const PL={lat:32.7353,lng:-117.2355};
@@ -576,6 +604,7 @@ function readForm(){if(!$('f-name'))return;st.name=$('f-name').value.trim();st.p
 function render(){
   readForm();
   if(st.done)return renderDone();
+  if(wd())return renderWd();
   if(sq())return renderSq();
   if(st.svc&&!svc()){st.svc=null;st.time=null;st.step=0}
   if(st.day!=null&&!DAYS[st.day]){st.day=null;st.time=null;if(st.step>1)st.step=1}
@@ -609,6 +638,27 @@ function paintMeta(){
   $('next').textContent=st.step===3?(st.join&&memOn()?'Confirm and join':'Confirm booking'):'Continue';
   $('next').disabled=!ok(st.step);
   $('next').hidden=sq()&&st.step===1}
+function renderWd(){
+  $('foot').hidden=true;$('steps').innerHTML='';const p=$('panel');
+  p.classList.toggle('anim',lastStep!==0);lastStep=0;st.step=0;
+  p.innerHTML=`<p class="lbl"><span>Tap a cut to see Landon’s open times</span><span>House calls</span></p>${svcList()}${memOn()?`<p class="note2" style="margin:14px 0 0">Members save on every cut. <a href="#membership" style="color:var(--cgold)">See membership</a></p>`:''}`}
+let shT;
+function openSheet(s){
+  const url=(s&&s.sq)||C.square.book;if(!url)return;
+  $('shTitle').textContent=s?s.n:'Book a cut';
+  $('shSub').textContent=s?`${+s.d} min · ${usd(+s.p+fee())}${fee()?' incl. travel':''}${s.sq?'':' · choose '+s.n+' on the next screen'}`:'Pick your cut and time';
+  const j=$('shJoin');j.hidden=!(memOn()&&s);if(s){j.textContent=`Members ${usd(memTotal(s))} · Join`;j.href=joinHref(s.n)}
+  $('shOpen').href=url;
+  const body=$('shBody'),old=body.querySelector('iframe');if(old)old.remove();
+  $('shLoad').hidden=false;$('shLoad').innerHTML='<i></i><span>Loading Landon’s calendar…</span>';
+  const f=document.createElement('iframe');f.title='Book with LP Fades on Square';f.allow='payment *';f.referrerPolicy='strict-origin-when-cross-origin';
+  f.addEventListener('load',()=>{$('shLoad').hidden=true;clearTimeout(shT)});f.src=url;body.appendChild(f);
+  clearTimeout(shT);shT=setTimeout(()=>{if(!$('shLoad').hidden)$('shLoad').innerHTML=`<span>Square is taking a while to load.</span><a class="btn gold" href="${esc(url)}" target="_blank" rel="noopener">Open booking on Square</a>`},9000);
+  $('sheet').hidden=false;document.body.style.overflow='hidden';$('shClose').focus()}
+function closeSheet(){$('sheet').hidden=true;document.body.style.overflow='';const f=$('shBody').querySelector('iframe');if(f)f.remove();clearTimeout(shT)}
+$('shClose').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
 function renderSq(){
   $('foot').hidden=false;const p=$('panel');
   if(st.svc&&!svc())st.svc=null;
@@ -669,6 +719,7 @@ function submit(){
   render();$('book').scrollIntoView({block:'nearest'})}
 $('book').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(wd()&&t.dataset.svc){st.svc=t.dataset.svc;$('panel').querySelectorAll('.svc').forEach(x=>{x.classList.toggle('sel',x===t);x.setAttribute('aria-pressed',x===t)});openSheet(svc());return}
   if(t.dataset.step!=null){clearTimeout(advT);st.step=+t.dataset.step;render()}
   else if(t.dataset.mode){st.mode=t.dataset.mode;st.time=null;render()}
   else if(t.dataset.svc){if(st.svc!==t.dataset.svc){st.svc=t.dataset.svc;st.time=null;if(st.day!=null&&!slots(DAYS[st.day],busy(svc())).some(x=>!x.off))st.day=null}pick(t);advance(sq()?1:(st.day!=null?2:1))}
@@ -733,7 +784,7 @@ function estimate(n){n=n||+$('est-r').value;const mins=n*+C.teams.mins,h=Math.ro
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$(g.dataset.go).scrollIntoView({behavior:reduced?'auto':'smooth'});const f=$(g.dataset.go).querySelector('input');f&&setTimeout(()=>f.focus({preventScroll:true}),reduced?0:500)}});
 
 /* ---------- site sections ---------- */
-$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;st.done=null;st.svc=b.dataset.book;st.time=null;st.step=sq()?1:(st.day!=null?2:1);render();$('book').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;if(wd()){st.svc=b.dataset.book;openSheet(svc());return}st.done=null;st.svc=b.dataset.book;st.time=null;st.step=sq()?1:(st.day!=null?2:1);render();$('book').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})});
 const HEAD='M72 240V196C52 186 40 160 41 128C42 76 76 38 116 37C152 36 172 62 172 96L181 124C182 128 178 130 173 131C175 146 171 160 162 166C152 172 142 173 138 186V240Z';
 const ZONE='M0 0H200V66L160 70L148 84L142 120L132 146L120 240H0Z';
 function artSvg(i,uid,label){const f=ART[i]||ART[0],g='g'+uid;
@@ -837,16 +888,17 @@ function paintAdmin(){
       <div class="af"><label for="sv-p${i}">Price ($)</label><input id="sv-p${i}" data-k="p" type="number" min="0" step="1" inputmode="numeric" value="${+s.p}"></div>
       <div class="af"><label for="sv-d${i}">Minutes</label><input id="sv-d${i}" data-k="d" type="number" min="15" step="15" inputmode="numeric" value="${+s.d}"></div>
       <div class="acts"><button class="ib" type="button" data-up="${i}" ${i?'':'disabled'} aria-label="Move ${esc(s.n)} up">Up</button><button class="ib del" type="button" data-rm="${i}">Remove</button></div>
-      <div class="af full"><label for="sv-t${i}">Description</label><textarea id="sv-t${i}" data-k="t">${esc(s.t)}</textarea></div></div>`).join('')+
+      <div class="af full"><label for="sv-t${i}">Description</label><textarea id="sv-t${i}" data-k="t">${esc(s.t)}</textarea></div>
+      <div class="af full"><label for="sv-q${i}">Square link or embed code for this cut (optional)</label><input id="sv-q${i}" data-k="sq" value="${esc(s.sq||'')}" placeholder="From Square: Online Booking, Advanced widget"></div></div>`).join('')+
     `<button class="btn gold" type="button" data-add>Add a service</button>`}
   if(tab==='mobile'){const X=C.mobile;
     P.innerHTML=`<h3>House calls</h3><p class="hint">House call is the default way to book. The travel buffer keeps time free after each house call for driving to the next one.</p><div class="grid2">
     ${field('Travel fee ($)','mb-fee',X.fee,'data-mob="fee" type="number" min="0" step="1" inputmode="numeric"')}${field('Travel buffer after each house call (minutes)','mb-buf',X.buffer,'data-mob="buffer" type="number" min="0" step="15" inputmode="numeric"')}</div>
     <div style="margin-top:12px">${field('Service area, as shown on the site','mb-area',X.area,'data-mob="area"')}</div>
     <div class="togs" style="margin-top:22px"><label class="chk"><span>Also offer studio appointments<br><small>Clients can switch from house call to the studio address under Business info.</small></span><input type="checkbox" id="mb-studio" ${X.studio?'checked':''}></label></div>
-    <h4>Booking</h4><div class="togs"><label class="chk"><span>Send clients to Square to book<br><small>Off uses the built-in booking card, which only saves bookings in this browser.</small></span><input type="checkbox" id="bk-sq" ${C.booking==='square'?'checked':''}></label></div>
-    <div class="grid2" style="margin-top:12px">${field('Square booking link','sq-book',C.square.book,'data-sq="book" type="url"')}${field('Square membership sign-up link (optional)','sq-join',C.square.join,'data-sq="join" type="url"')}</div><p class="err" id="sq-err" style="color:var(--red);min-height:22px"></p>
-    <p class="hint">With no membership link, Join opens an email to ${esc(C.info.email)} with the client’s details.</p>`}
+    <h4>Booking</h4><div class="af" style="max-width:460px"><label for="bk-mode">How clients book</label><select id="bk-mode">${[['widget','Square, inside the site (recommended)'],['square','Square, in a new tab'],['native','Built-in booking card (prototype, saves in this browser only)']].map(([v,n])=>`<option value="${v}" ${C.booking===v?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="grid2" style="margin-top:12px">${field('Square booking link or embed code','sq-book',C.square.book,'data-sq="book"')}${field('Square membership sign-up link (optional)','sq-join',C.square.join,'data-sq="join"')}</div><p class="err" id="sq-err" style="color:var(--red);min-height:22px"></p>
+    <p class="hint">Each cut can also have its own Square link (Services tab), so clients land straight on that cut’s times. With no membership link, Join opens an email to ${esc(C.info.email)} with the client’s details.</p>`}
   if(tab==='hours'){
     P.innerHTML=`<h3>Weekly hours</h3><p class="hint">Set the days and hours clients can book. For a one-off day off or blocked times, use Schedule.</p>`+
     [1,2,3,4,5,6,0].map(d=>{const h=C.hours[d];return `<div class="hrow"><b class="dn">${DN[d]}</b><label class="chk"><input type="checkbox" data-open="${d}" ${h?'checked':''}> Open</label>
@@ -914,7 +966,7 @@ function paintAdmin(){
     <textarea id="a-imp" rows="4" aria-label="Config to load"></textarea><p class="err" id="a-ierr" style="color:var(--red);min-height:22px"></p>
     <div class="dnav"><button class="btn line" type="button" id="a-load">Load config</button><button class="ib del" type="button" id="a-reset">Reset to the published version</button></div>`}
   sqNote()}
-function sqNote(){if(sq()&&['hours','schedule','bookings'].includes(tab))$('apane').insertAdjacentHTML('afterbegin','<p class="hint" style="border:1px solid var(--gold);border-radius:12px;padding:12px 16px">Clients book through Square right now, so Square’s calendar is what counts. These settings only apply to the built-in booking card.</p>')}
+function sqNote(){if((sq()||wd())&&['hours','schedule','bookings'].includes(tab))$('apane').insertAdjacentHTML('afterbegin','<p class="hint" style="border:1px solid var(--gold);border-radius:12px;padding:12px 16px">Clients book through Square right now, so Square’s calendar is what counts. These settings only apply to the built-in booking card.</p>')}
 $('atabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;paintAdmin();$('admin').scrollTop=0}});
 const A=$('apane');
 const num=(t,lo)=>{const v=Math.max(lo,Math.round(+t.value||0));t.value=v;return v};
@@ -926,13 +978,14 @@ A.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.k==='n'||t.dataset.k==='t'){C.services[+t.closest('[data-i]').dataset.i][t.dataset.k]=t.value;saveC()}
   if(t.dataset.lk){C.looks[+t.closest('[data-l]').dataset.l][t.dataset.lk]=t.value;saveC()}
   if(t.dataset.mob==='area'){C.mobile.area=t.value;saveC()}
-  if(t.dataset.sq){const v=t.value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){$('sq-err').textContent='Paste the full link, starting with https://';return}$('sq-err').textContent='';C.square[t.dataset.sq]=v;saveC()}
+  if(t.dataset.sq){const raw=t.value.trim(),v=raw?urlFrom(raw):'';if(raw&&!v){$('sq-err').textContent='Paste the booking link (starting with https://). For script-style embed code, use Square’s Get URL option instead';return}$('sq-err').textContent='';C.square[t.dataset.sq]=v;saveC()}
   if(t.id==='pl-perks'){C.members.perks=t.value.split('\n').map(x=>x.trim()).filter(Boolean);saveC()}
   if(t.dataset.info){const k=t.dataset.info;C.info[k]=/^(ig|tt|yt)$/.test(k)?t.value.trim().replace(/^@/,''):k==='gkey'?t.value.trim():t.value;if(k==='gkey')gP=null;saveC()}});
 A.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.k==='p'||t.dataset.k==='d'){C.services[+t.closest('[data-i]').dataset.i][t.dataset.k]=num(t,t.dataset.k==='d'?15:0);saveC()}
   if(t.dataset.mob==='fee'||t.dataset.mob==='buffer'){C.mobile[t.dataset.mob]=num(t,0);saveC()}
-  if(t.id==='bk-sq'){C.booking=t.checked?'square':'native';st.step=0;lastStep=-1;saveC()}
+  if(t.id==='bk-mode'){C.booking=t.value;st.step=0;lastStep=-1;saveC()}
+  if(t.dataset.k==='sq'){const u=urlFrom(t.value);C.services[+t.closest('[data-i]').dataset.i].sq=u;t.value=u;saveC()}
   if(t.id==='pl-ft'){C.members.freeTravel=t.checked;saveC()}
   if(t.dataset.pct!=null){C.hiring.pct=t.value===''?'':Math.min(100,num(t,0));t.value=C.hiring.pct;saveC()}
   if(t.id==='mb-studio'){C.mobile.studio=t.checked;if(!t.checked)st.mode='house';saveC()}
